@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace 'com.palma.minimal.launcher'
+    namespace 'io.github.bc1qwerty.minimal.launcher'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.palma.minimal.launcher"
+        applicationId "io.github.bc1qwerty.minimal.launcher"
         minSdk 26
         targetSdk 35
-        versionCode 16
-        versionName "1.4.1"
+        versionCode 17
+        versionName "1.5.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

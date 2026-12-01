@@ -1,4 +1,4 @@
-package com.palma.minimal.launcher
+package io.github.bc1qwerty.minimal.launcher
 
 import android.content.BroadcastReceiver
 import android.content.Context

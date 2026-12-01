@@ -18,6 +18,8 @@ Android launcher for e-ink devices and tablets (Boox Palma, Leaf 3, Lenovo Y700)
 
 ## Versioning
 
+- v1.5.0:
+    - Package ID changed from `com.palma.minimal.launcher` to `io.github.bc1qwerty.minimal.launcher`. Android treats it as a new app: uninstall the old one and set favorites again.
 - v1.4.1:
     - Clock and battery text redraw only when the text changes, and only while the launcher is visible. Fewer e-ink refreshes, especially while charging.
     - App list follows installs, removals and enable/disable without a restart.
@@ -45,7 +47,7 @@ Android launcher for e-ink devices and tablets (Boox Palma, Leaf 3, Lenovo Y700)
 ## Installation
 
 ```bash
-adb install e-ink-minimal-launcher-v1.4.1.apk
+adb install e-ink-minimal-launcher-v1.5.0.apk
 ```
 
 ## License

@@ -1,4 +1,4 @@
-package com.palma.minimal.launcher
+package io.github.bc1qwerty.minimal.launcher
 
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
