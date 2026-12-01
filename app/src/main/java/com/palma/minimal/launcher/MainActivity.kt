@@ -61,7 +61,6 @@ class MainActivity : AppCompatActivity() {
     private var dateLocale = "KO"
 
     companion object {
-        private const val TAG = "PalmaLauncher"
         private const val PREFS_NAME = "LauncherPrefs"
         private const val KEY_FAVORITES = "favorites_list"
         private const val KEY_COLUMNS = "fav_columns"

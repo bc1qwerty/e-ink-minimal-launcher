@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Palma Minimal Launcher does not collect, store, or transmit any personal data.
+Minimal Launcher does not collect, store, or transmit any personal data.
 
 - **App Data**: The app reads your installed apps list only to display them in the launcher.
 - **Preferences**: Your favorite app selections and order are stored locally on your device and are not shared.
