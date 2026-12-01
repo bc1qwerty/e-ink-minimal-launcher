@@ -18,6 +18,11 @@ Android launcher for e-ink devices and tablets (Boox Palma, Leaf 3, Lenovo Y700)
 
 ## Versioning
 
+- v1.4.1:
+    - Clock and battery text redraw only when the text changes, and only while the launcher is visible. Fewer e-ink refreshes, especially while charging.
+    - App list follows installs, removals and enable/disable without a restart.
+    - Back and Home from All Apps return to Favorites.
+    - Removed the toasts on the settings and refresh buttons.
 - v1.4.0:
     - E-ink UI pass (forced light mode, high-contrast white theme for all dialogs).
     - Removed dialog shadows, frames, and animations to eliminate ghosting and black artifacts.
@@ -40,7 +45,7 @@ Android launcher for e-ink devices and tablets (Boox Palma, Leaf 3, Lenovo Y700)
 ## Installation
 
 ```bash
-adb install e-ink-minimal-launcher-v1.4.0.apk
+adb install e-ink-minimal-launcher-v1.4.1.apk
 ```
 
 ## License

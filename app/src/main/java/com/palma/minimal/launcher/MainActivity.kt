@@ -22,6 +22,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -91,8 +92,35 @@ class MainActivity : AppCompatActivity() {
         initViews()
         setupRecyclerView()
         loadApps()
-        updateHeader()
         setupListeners()
+        registerPackageReceiver()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { showFavorites() }
+        })
+    }
+
+    override fun onStart() {
+        super.onStart()
+        updateHeader()
+        registerHeaderReceiver()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        headerReceiver?.let { unregisterReceiver(it) }
+        headerReceiver = null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Home pressed while the launcher is in front: go back to favorites.
+        showFavorites()
+    }
+
+    private fun showFavorites() {
+        if (!isShowingAllApps) return
+        isShowingAllApps = false
+        updateDisplayList()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -382,18 +410,57 @@ class MainActivity : AppCompatActivity() {
         }
         val dateFormat = SimpleDateFormat(pattern, selectedLocale)
         val currentTime = Date()
-        tvTime.text = timeFormat.format(currentTime)
         val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
         val batLevel = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        tvDateBattery.text = String.format("%s | %d%%", dateFormat.format(currentTime), batLevel)
-        tvAllApps.text = if (isShowingAllApps) textAllApps else textFavorites
+        // setText redraws even when the text is equal, and every redraw is a panel refresh on e-ink.
+        // BATTERY_CHANGED fires on every voltage/temperature change while charging.
+        setTextIfChanged(tvTime, timeFormat.format(currentTime))
+        setTextIfChanged(tvDateBattery, String.format("%s | %d%%", dateFormat.format(currentTime), batLevel))
+        setTextIfChanged(tvAllApps, if (isShowingAllApps) textAllApps else textFavorites)
     }
 
-    private var batteryReceiver: BroadcastReceiver? = null
+    private fun setTextIfChanged(tv: TextView, text: String) {
+        if (tv.text.toString() != text) tv.text = text
+    }
+
+    private var headerReceiver: BroadcastReceiver? = null
+    private var packageReceiver: BroadcastReceiver? = null
 
     override fun onDestroy() {
         super.onDestroy()
-        batteryReceiver?.let { unregisterReceiver(it) }
+        packageReceiver?.let { unregisterReceiver(it) }
+    }
+
+    private fun registerHeaderReceiver() {
+        if (headerReceiver != null) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        headerReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) { updateHeader() }
+        }
+        registerReceiver(headerReceiver, filter)
+    }
+
+    private fun registerPackageReceiver() {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
+        packageReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                // An update sends REMOVED(replacing) then ADDED; reload once on ADDED.
+                if (intent?.action == Intent.ACTION_PACKAGE_REMOVED &&
+                    intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+                loadApps()
+            }
+        }
+        registerReceiver(packageReceiver, filter)
     }
 
     private fun setupListeners() {
@@ -405,30 +472,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
         ivSettings.setOnClickListener { showSettingsMenu() }
-        btnRefreshScreen.setOnClickListener { 
-            Toast.makeText(this, "Refreshing Screen...", Toast.LENGTH_SHORT).show()
+        btnRefreshScreen.setOnClickListener {
             // Onyx/Boox GC refresh broadcast
             sendBroadcast(Intent("android.intent.action.ONYX_GC_ANYWAY"))
-            window.decorView.invalidate() 
+            window.decorView.invalidate()
         }
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_TIME_TICK)
-            addAction(Intent.ACTION_BATTERY_CHANGED)
-            addAction(Intent.ACTION_TIME_CHANGED)
-            addAction(Intent.ACTION_TIMEZONE_CHANGED)
-        }
-        batteryReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) { updateHeader() }
-        }
-        registerReceiver(batteryReceiver, filter)
     }
 
     private fun showSettingsMenu() {
-        android.util.Log.d(TAG, "showSettingsMenu() called")
-        // Debug toast to verify click
-        val debugMsg = when (dateLocale) { "EN" -> "Opening Settings..."; "JA" -> "設定を開いています..."; else -> "설정을 여는 중..." }
-        Toast.makeText(this, debugMsg, Toast.LENGTH_SHORT).show()
-
         val options = when (dateLocale) {
             "EN" -> arrayOf("Grid Settings", "Animation Settings", "Language Settings", "App Info", "Default Launcher", "Uninstall Launcher", "Restart Launcher", "Privacy Policy", "Terms of Service", "GitHub")
             "JA" -> arrayOf("グリッド設定", "アニメーション設定", "言語設定", "アプリ情報", "デフォルトランチャー", "アンインストール", "再起動", "プライバシーポリシー", "利用規約", "GitHub")
